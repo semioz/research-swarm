@@ -1,0 +1,30 @@
+# Tool configuration only. Dependencies live in requirements*.txt (installed by pip / Docker).
+[project]
+name = "research-copilot-backend"
+version = "0.1.0"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+asyncio_default_test_loop_scope = "function"
+addopts = "-ra"
+filterwarnings = [
+    "error::pytest.PytestUnraisableExceptionWarning",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC"]
+# B024/B027: IntegrationService is an ABC with optional hooks by design.
+# ASYNC109: call_integration() takes an explicit timeout on purpose.
+ignore = ["B008", "B024", "B027", "ASYNC109"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "tests"]
+known-third-party = ["alembic"]

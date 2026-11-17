@@ -1,0 +1,15 @@
+# Runtime dependencies for the FastAPI backend.
+# Teammates: add the dependencies your module needs (langgraph, wandb, arxiv, ...)
+# in a clearly commented block at the bottom of this file.
+
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.32,<1.0
+pydantic[email]>=2.9,<3.0
+pydantic-settings>=2.7,<3.0
+sqlalchemy[asyncio]>=2.0.36,<2.1
+psycopg[binary]>=3.2,<4.0
+pgvector>=0.3.6,<0.5
+alembic>=1.14,<2.0
+pyjwt>=2.9,<3.0
+argon2-cffi>=23.1,<26.0
+httpx>=0.27,<1.0
