@@ -75,7 +75,8 @@ python -m app.modules.pipeline.test_manual
 
 ## Metadata and identifiers
 
-arXiv searches use explicitly scoped AND terms; double quotes group phrases.
+arXiv searches rank by relevance by default and use explicitly scoped AND terms;
+double quotes group phrases.
 Publication-year bounds are sent upstream and checked against returned metadata.
 Semantic Scholar year-only results keep `publication_date=null` and store the
 known year in `metadata.year`. Missing abstracts, citation counts, DOIs and PDFs
@@ -124,7 +125,9 @@ The Semantic Scholar `year` filter uses an inclusive hyphenated range, such as
   model's tokenizer. Dev 3 should tune it for the chosen model. Configure through
   `ChunkConfig(size=..., overlap=...)`, or set the service's `chunk_config` at
   construction. No new environment settings or RAG changes were introduced.
-- Section boundaries take priority; overlap applies within a section. Sentence
+- Section boundaries take priority for substantial sections. Short sections and
+  heading-only segments merge with neighbouring content; overlap applies within
+  each resulting group. Sentence
   boundaries are preferred near the size limit; oversized sentences are split.
   Metadata includes section, one-based page start/end, zero-based sequential chunk
   index, exact character start/end (end exclusive) into `ParsedPDF.text`, token
@@ -249,3 +252,48 @@ Modified:
 
 Dependencies added: `pymupdf>=1.24.10,<2.0` and `defusedxml>=0.7.1,<1.0`.
 Installed locally in `backend/.venv`: PyMuPDF 1.28.2 and defusedxml 0.7.1.
+
+
+## Retrieval-quality update (25 November 2026)
+
+Heading detection rejects years, ISBN/ISSN identifiers, author-initial lists and
+procedural numbered steps. References/bibliography blocks suppress further
+heading detection until an explicit appendix. Familiar scientific titles and
+numbered titles with standalone block structure remain eligible. PDF block
+separation is now preserved to supply that context. These heuristics affect
+section labels only; rejected candidates remain in the paper text.
+
+The defaults remain **800 lexical tokens / 100 overlap**. Small sections (below
+80 tokens at the default size) and parent headings without body text join adjacent
+content before splitting. Every output window still respects the configured
+maximum; short final tails are rebalanced when needed. A wholly short document
+stays short. `metadata.section` describes the section contributing the most body
+text; additive `metadata.sections` lists all section labels covered by a merged
+chunk. Page ranges and exact cleaned-text offsets are recalculated. Overlap resets
+between groups and is accurately counted within a group, even when it crosses a
+merged section boundary.
+
+Extraction removes unrecoverable replacement-glyph-only noise, repairs a narrow
+pattern of doubled mathematical drawing labels before title-like figure text,
+and compacts fragmented percentage-heavy rows. It preserves ambiguous benchmark
+values, equations, explanatory prose and captions; it does not guess table
+headers or discard valid numerical data. Complex table/figure reconstruction and
+perfect heading recognition remain outside these heuristics.
+
+**Existing stored text, chunks, indices and offsets may differ after this update.**
+Previously indexed papers need an explicitly scheduled reprocessing pass through
+the existing ingestion flow and replacement/reindexing of their RAG embeddings.
+Do not combine old vectors with new chunks. This change does not itself reprocess
+papers, write to a database, or invoke indexing. Coordinate with Developer 3,
+whose models are `BAAI/bge-m3` and `bge-reranker-v2-m3`; lexical counts remain
+separate from those models' token budgets. No chunk-size increase or RAG code
+change is included.
+
+Validation for this update: the pipeline suite passed 124 tests (four opt-in live
+tests skipped); the full backend suite passed 191 tests (four skipped), including
+all 67 original backend tests. The 29 new quality regressions cover the reported
+examples, complete cleaned-text token coverage, bounded merging, metadata,
+scientific-content preservation and relevance search with year filters. Ruff
+lint and formatting checks passed. Five local PyMuPDF SWIG deprecation warnings
+remain. No live paper APIs, databases, production ingestion or reindexing were invoked
+by this verification.

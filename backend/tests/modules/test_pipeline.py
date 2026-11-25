@@ -420,7 +420,8 @@ def test_chunk_sections_short_empty_and_sentences():
         [PDFPage(1, "Introduction\nFirst sentence. Another sentence.\nMethods\nA method.")]
     )
     chunks = chunk_document(doc)
-    assert [c.metadata["section"] for c in chunks] == ["Introduction", "Methods"]
+    assert len(chunks) == 1
+    assert chunks[0].metadata["sections"] == ["Introduction", "Methods"]
     assert all(c.content.strip() for c in chunks)
     sentences = ParsedPDF([PDFPage(1, "One two three. Four five six. Seven eight nine. End.")])
     assert chunk_document(sentences, ChunkConfig(10, 1))[0].content.endswith(".")
