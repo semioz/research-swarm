@@ -51,7 +51,8 @@ class Settings(BaseSettings):
     experiment_provider: str = ""
 
     agent_timeout_seconds: float = Field(default=120.0, gt=0, le=1800)
-    integration_timeout_seconds: float = Field(default=60.0, gt=0, le=600)
+    # 75 s: room for the RAG reranker's 60 s budget (RAG_RERANK_TIME_BUDGET_SECONDS) + one pair.
+    integration_timeout_seconds: float = Field(default=75.0, gt=0, le=600)
     ingest_timeout_seconds: float = Field(default=300.0, gt=0, le=3600)
     research_history_limit: int = Field(default=20, ge=0, le=200)
 
