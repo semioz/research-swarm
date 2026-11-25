@@ -1,0 +1,17 @@
+{
+  "description": "DeepSeekMath (arXiv 2402.03300). Questions are paraphrased so that they do not share most words with the answer text. A chunk is relevant when it contains every 'contains' phrase.",
+  "items": [
+    {"query": "How does GRPO avoid training a separate value network?", "arxiv_id": "2402.03300", "contains": ["critic", "group scores"]},
+    {"query": "Where does the baseline come from in group relative policy optimization?", "arxiv_id": "2402.03300", "contains": ["baseline", "group"]},
+    {"query": "How large is the DeepSeekMath math pre-training corpus in tokens?", "arxiv_id": "2402.03300", "contains": ["120B"]},
+    {"query": "Which classifier was used to recall math-related web pages from Common Crawl?", "arxiv_id": "2402.03300", "contains": ["fastText", "Common Crawl"]},
+    {"query": "What seed dataset was used to bootstrap math web page collection?", "arxiv_id": "2402.03300", "contains": ["OpenWebMath", "seed"]},
+    {"query": "Which base model was DeepSeekMath initialized from?", "arxiv_id": "2402.03300", "contains": ["DeepSeek-Coder-Base-v1.5"]},
+    {"query": "What accuracy does DeepSeekMath 7B reach on the competition-level MATH benchmark?", "arxiv_id": "2402.03300", "contains": ["51.7%"]},
+    {"query": "Does training on arXiv papers help mathematical reasoning?", "arxiv_id": "2402.03300", "contains": ["arXiv", "ineffective"]},
+    {"query": "How does the KL penalty enter the GRPO objective compared with PPO?", "arxiv_id": "2402.03300", "contains": ["KL divergence"]},
+    {"query": "What is the difference between outcome supervision and process supervision in GRPO?", "arxiv_id": "2402.03300", "contains": ["process supervision"]},
+    {"query": "What does iterative reinforcement learning with GRPO update between iterations?", "arxiv_id": "2402.03300", "contains": ["iterative", "reward model"]},
+    {"query": "Why does reinforcement learning improve Maj@K but not Pass@K?", "arxiv_id": "2402.03300", "contains": ["Maj@K", "Pass@K"]}
+  ]
+}

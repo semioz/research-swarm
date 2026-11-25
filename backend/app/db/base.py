@@ -23,9 +23,10 @@ NAMING_CONVENTION = {
 # JSONB on PostgreSQL, plain JSON elsewhere (SQLite is used by the fast test suite).
 JSONType = JSON(none_as_null=True).with_variant(JSONB(none_as_null=True), "postgresql")
 
-# pgvector column WITHOUT a fixed dimension: the RAG engineer pins the dimension (and adds an
-# HNSW index) in a follow-up migration once the embedding model is agreed. See docs.
-EmbeddingType = Vector().with_variant(JSON(none_as_null=True), "sqlite")
+# Dimension of paper_chunks.embedding, fixed by the RAG module's embedding model (BAAI/bge-m3)
+# in migration 0002, which also adds the HNSW and full-text indexes.
+EMBEDDING_DIM = 1024
+EmbeddingType = Vector(EMBEDDING_DIM).with_variant(JSON(none_as_null=True), "sqlite")
 
 
 def utcnow() -> datetime:
