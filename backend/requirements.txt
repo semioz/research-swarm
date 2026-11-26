@@ -24,3 +24,7 @@ defusedxml>=0.7.1,<1.0
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch>=2.15,<3.0
 sentence-transformers>=6.3,<7.0
+
+# Developer 5 — Weights & Biases public API client (experiment analysis).
+# Imported lazily by app.modules.wandb, so it is only needed when EXPERIMENT_PROVIDER uses it.
+wandb>=0.19,<1.0
