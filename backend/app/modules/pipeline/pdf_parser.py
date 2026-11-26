@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import re
 import threading
+import unicodedata
 from collections import Counter
 from dataclasses import dataclass
 from urllib.parse import urljoin, urlsplit
@@ -130,12 +131,45 @@ async def download_pdf(
         raise IntegrationError("PDF is inaccessible or its download timed out") from None
 
 
+def _clean_extraction_block(text: str) -> str:
+    """Repair clear drawing-label artifacts without guessing equations or table headers."""
+    # Replacement glyphs contain no recoverable text; meaningful neighbouring text stays.
+    text = "\n".join(" ".join(line.replace("\ufffd", " ").split()) for line in text.splitlines())
+    words = text.split()
+    prefix = []
+    for word in words:
+        stem = word.removesuffix("!")
+        if (
+            not word.endswith("!")
+            or len(stem) < 2
+            or len(set(stem)) != 1
+            or not 0x1D400 <= ord(stem[0]) <= 0x1D7FF
+        ):
+            break
+        prefix.append(unicodedata.normalize("NFKC", stem[0]))
+    remainder = " ".join(words[len(prefix) :])
+    if (
+        len(prefix) >= 2
+        and re.fullmatch(r"[A-Z][A-Za-z-]*(?:\s+[A-Z][A-Za-z-]*){1,7}", remainder)
+        and not re.search(r"[=+<>≤≥∑∫−≈≠±÷×→←∝√∏]", text)
+    ):
+        text = " ".join([*prefix, remainder])
+    # Dense table rows are ambiguous scientific data: compact them, keep every value
+    # and model label, and never invent missing column headings or drop statistics.
+    percentages = len(re.findall(r"\d+(?:\.\d+)?%", text))
+    if words and percentages >= 3 and percentages / len(words) >= 0.5 and len(words) <= 30:
+        text = " ".join(text.split())
+    return text.strip()
+
+
 def _normalize_text(text: str) -> str:
     text = text.replace("\u00ad", "").replace("\x00", "")
     for ligature, replacement in {"ﬁ": "fi", "ﬂ": "fl", "ﬀ": "ff", "ﬃ": "ffi", "ﬄ": "ffl"}.items():
         text = text.replace(ligature, replacement)
     text = re.sub(r"(?<=[a-z])-\n(?=[a-z])", "", text)
-    return "\n".join(" ".join(line.split()) for line in text.splitlines()).strip()
+    return _clean_extraction_block(
+        "\n".join(" ".join(line.split()) for line in text.splitlines()).strip()
+    )
 
 
 def parse_pdf(
@@ -162,7 +196,7 @@ def parse_pdf(
                     if block[6] != 0:
                         continue
                     text = _normalize_text(block[4])
-                    total += len(text)
+                    total += len(block[4])
                     if total > max_text_chars:
                         raise IntegrationError("PDF extracted text exceeds the size limit")
                     margin = (
@@ -173,6 +207,8 @@ def parse_pdf(
                             lines.append((line, margin))
                             if margin:
                                 seen_margins.add(line)
+                    if text:
+                        lines.append(("", False))  # Preserve PDF block separation.
                 margin_counts.update(seen_margins)
                 raw_pages.append(lines)
             threshold = max(2, (len(document) + 1) // 2)
@@ -185,7 +221,7 @@ def parse_pdf(
                         margin and (margin_counts[line] >= threshold or re.fullmatch(r"\d+", line))
                     )
                 )
-                pages.append(PDFPage(number, text))
+                pages.append(PDFPage(number, re.sub(r"\n{3,}", "\n\n", text).strip()))
     except IntegrationError:
         raise
     except (RuntimeError, ValueError, pymupdf.FileDataError):

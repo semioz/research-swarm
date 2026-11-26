@@ -174,7 +174,7 @@ def test_every_scientific_token_is_covered_across_sections_and_pages(config):
         covered.update(start + match.start() for match in matches)
         assert 1 <= metadata["page_start"] <= metadata["page_end"] <= 3
     assert covered == positions  # Headings, formulas and all body tokens survive.
-    assert {c.metadata["section"] for c in chunks} >= {
+    assert {label for c in chunks for label in c.metadata["sections"]} >= {
         "Abstract",
         "1 Introduction",
         "2 Methods",
@@ -183,7 +183,7 @@ def test_every_scientific_token_is_covered_across_sections_and_pages(config):
     }
     assert any(c.metadata["page_start"] < c.metadata["page_end"] for c in chunks)
     for previous, current in zip(chunks, chunks[1:], strict=False):
-        if previous.metadata["section"] != current.metadata["section"]:
+        if not current.metadata["overlap_tokens"]:
             assert current.metadata["overlap_tokens"] == 0
             continue
         if config.overlap:

@@ -121,7 +121,7 @@ class ArxivClient(APIClient):
                 "search_query": search_query,
                 "start": 0,
                 "max_results": min(limit, 50),
-                "sortBy": "submittedDate",
+                "sortBy": "relevance",
                 "sortOrder": "descending",
             },
         )
