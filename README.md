@@ -20,11 +20,17 @@ docker compose up --build
 ```
 
 - API: http://localhost:8000 — Swagger: http://localhost:8000/docs
+- Frontend: http://localhost:3000
 - Health: http://localhost:8000/health — Readiness (DB, pgvector, migrations): http://localhost:8000/ready
 - PostgreSQL 16 + pgvector on `localhost:5432` (`research` / `research` / `research_copilot`)
 
 Migrations run automatically on API start. No `.env` is needed for the first run; to customise,
 `cp .env.example .env` (never commit `.env`).
+To stop the services without removing the database volume, run `docker compose down`.
+
+The Next.js frontend is built as a production image and proxies `/api/v1`, `/health`, and `/ready`
+to the FastAPI `api` service. To use a different host port for the frontend, set `FRONTEND_PORT`
+in `.env` (default: `3000`).
 
 Until teammates' modules are plugged in, the paper pipeline, retrieval, agent and W&B
 integrations run as **clearly labelled mocks** (`provider.is_mock: true`, titles prefixed `[MOCK]`).
@@ -48,6 +54,17 @@ uvicorn app.main:app --reload
 Windows note: psycopg's async driver needs the selector event loop. `--reload` already uses it;
 without `--reload` start with `uvicorn app.main:app --loop asyncio:SelectorEventLoop`.
 
+Run the frontend separately in another terminal:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+The development server is available at http://localhost:3000 and proxies API requests to
+http://localhost:8000.
+
 ## Tests
 
 ```bash
@@ -64,6 +81,7 @@ ruff check . && ruff format --check .
 .
 ├── docker-compose.yml        FastAPI + PostgreSQL/pgvector
 ├── .env.example              all configuration knobs
+├── frontend/                 Next.js research chat, paper search, W&B dashboard
 ├── docs/                     API contract, integration guide, OpenAPI snapshot
 └── backend/
     ├── Dockerfile
