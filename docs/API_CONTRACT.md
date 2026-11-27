@@ -705,11 +705,12 @@ async def compare_runs(self, request: RunComparisonRequest) -> RunComparison
 1. **Auth**: `POST /auth/register` or `/auth/login` → store `access_token` (memory/`localStorage`) → send `Authorization: Bearer …`. On any `401` with `TOKEN_EXPIRED`/`INVALID_TOKEN` → go to login.
 2. **Chat**: `POST /research/query` with `session_id` (or `null` for a new chat).
    Simple: `background: false`, show a spinner, render `assistant_message`.
+   Optionally attach ready library papers with `paper_ids` and an experiment project with selected `run_ids` in `experiment`.
    Long queries: `background: true` → poll `GET /jobs/{id}` every 1–2 s → on `succeeded` reload `GET /research/sessions/{session_id}`; on `failed` show `job.error`.
 3. **Citations**: render `content` as Markdown; turn `[n]` into links/popovers using `citations.find(c => c.ref === n)`.
 4. **Agent trace**: `assistant_message.metadata.steps` → collapsible "how I got this" panel. `metadata.recommendations` → cards.
 5. **Paper search → ingest**: `POST /papers/search` → user selects results → `POST /papers/ingest` with their identifiers → poll the job → `GET /papers`.
-6. **W&B dashboard**: `GET /experiments/projects` → `GET /experiments/runs?project=` → `GET /experiments/runs/{id}?project=` for charts (`history`) → `POST /experiments/compare`.
+6. **W&B dashboard**: `GET /experiments/projects` → `GET /experiments/runs?project=` → `GET /experiments/runs/{id}?project=` for charts (`history`) → `POST /experiments/compare`. Manage saved project references with `GET/POST /experiments/connections` and `DELETE /experiments/connections/{id}`.
 7. **Mock badge**: if `provider.is_mock` (or `metadata.provider.is_mock` on messages) show a visible "MOCK DATA" label.
 8. **Errors**: show `error.message`; branch on `error.code`; include `error.request_id` in bug reports.
 
